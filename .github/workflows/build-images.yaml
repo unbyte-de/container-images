@@ -8,8 +8,6 @@ on:
     paths:
     - "images/**"
   pull_request:
-    paths:
-    - "images/**"
 
 env:
   REGISTRY: ghcr.io
