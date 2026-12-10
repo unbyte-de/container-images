@@ -22,6 +22,7 @@ jobs:
     outputs:
       # Expose the JSON list of changed folders to the next job
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      unbumped: ${{ steps.unbumped.outputs.unbumped }}
     steps:
     # https://github.com/actions/checkout
     - name: Checkout
@@ -56,6 +57,47 @@ jobs:
           # Logic to process the JSON
           echo "matrix=$CHANGED_FILES" >> "$GITHUB_OUTPUT"
         fi
+
+    # https://github.com/tj-actions/changed-files
+    - name: Get changed image folders
+      id: images
+      uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+      with:
+        dir_names: true
+        dir_names_max_depth: 2
+        json: true
+        escape_json: false
+        files: |
+          images/**
+        files_ignore: |
+          images/**/VERSION
+
+    - name: Find image folders changed without a VERSION bump
+      id: unbumped
+      env:
+        CHANGED: ${{ steps.images.outputs.all_changed_files }}
+        BUMPED: ${{ steps.diff.outputs.all_changed_files }}
+      run: |
+        UNBUMPED=$(jq -cn --argjson changed "${CHANGED:-[]}" --argjson bumped "${BUMPED:-[]}" '$changed - $bumped')
+        echo "Changed without a VERSION bump: $UNBUMPED"
+        echo "unbumped=$UNBUMPED" >> "$GITHUB_OUTPUT"
+
+  version-bump:
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+    - name: Require a VERSION bump for changed images
+      env:
+        UNBUMPED: ${{ needs.changes.outputs.unbumped }}
+      run: |
+        if [ -z "$UNBUMPED" ] || [ "$UNBUMPED" == "[]" ]; then
+          echo "Every changed image folder bumps its VERSION."
+          exit 0
+        fi
+        for dir in $(jq -r '.[]' <<< "$UNBUMPED"); do
+          echo "::error file=$dir/VERSION::$dir changed without a VERSION bump, so CI will not build or push it. Bump $dir/VERSION in this change."
+        done
+        exit 1
 
   # JOB 2: Build only the changed images
   build:
@@ -104,6 +146,17 @@ jobs:
         VERSION=$(cat "./${{ matrix.image-path }}/VERSION")
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
         echo "Found version: $VERSION"
+
+    - name: Refuse to overwrite a published VERSION
+      env:
+        IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}/${{ steps.image_name.outputs.name }}:${{ steps.version.outputs.version }}
+        VERSION_FILE: ${{ matrix.image-path }}/VERSION
+      run: |
+        if OUTPUT=$(docker buildx imagetools inspect "$IMAGE" 2>&1); then
+          echo "::error file=$VERSION_FILE::$IMAGE is already published. Bump $VERSION_FILE instead of overwriting it."
+          exit 1
+        fi
+        echo "$IMAGE is not published yet: $OUTPUT"
 
     # https://github.com/docker/metadata-action
     - name: Extract metadata (tags, labels)

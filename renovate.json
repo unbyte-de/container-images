@@ -30,6 +30,15 @@
         "kubernetes-sigs/cluster-api"
       ],
       "allowedVersions": "<1.13.0"
+    },
+    {
+      "description": "build-images.yaml only builds an image when its VERSION file changes, and its version-bump check fails until it does. Remind whoever merges an image update to bump VERSION on the Renovate branch.",
+      "matchFileNames": [
+        "images/**"
+      ],
+      "prBodyNotes": [
+        "⚠️ Bump `{{packageFileDir}}/VERSION` on this branch before merging. CI only builds an image when its VERSION file changes, so without the bump this update never ships."
+      ]
     }
   ]
 }
