@@ -39,6 +39,43 @@
       "prBodyNotes": [
         "⚠️ Bump `{{packageFileDir}}/VERSION` on this branch before merging. CI only builds an image when its VERSION file changes, so without the bump this update never ships."
       ]
+    },
+    {
+      "description": "One PR per image, so its base image, tool and apk updates all share the one VERSION bump that build-images.yaml needs. Never automerged, although renovate-bot's global config automerges digest updates: an image change only ships with that hand-made VERSION bump.",
+      "matchFileNames": [
+        "images/**"
+      ],
+      "groupName": "{{{packageFileDir}}}",
+      "automerge": false
+    },
+    {
+      "description": "apk pins in `apk add` lines. The dockerfile manager finds them but can't tell the Alpine branch from the base image, so it skips them until a registry is set. Alpine keeps only the latest revision of each package, so a pin that isn't updated breaks the build. Every Alpine-based image here is on 3.23 and built for amd64 only. Move the branch together with the alpine base image bound below.",
+      "matchDatasources": [
+        "apk"
+      ],
+      "registryUrls": [
+        "https://dl-cdn.alpinelinux.org/alpine?branch=v3.23&components=main,community&arch=x86_64"
+      ]
+    },
+    {
+      "description": "`yq` is a name the yq-go package provides, and the apk datasource only knows real package names.",
+      "matchDatasources": [
+        "apk"
+      ],
+      "matchPackageNames": [
+        "yq"
+      ],
+      "overridePackageName": "yq-go"
+    },
+    {
+      "description": "The apk pins are looked up in Alpine 3.23. Raise this bound together with the apk registry branch above.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchDepNames": [
+        "alpine"
+      ],
+      "allowedVersions": "<3.24.0"
     }
   ]
 }
