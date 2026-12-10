@@ -4,10 +4,10 @@ RUN mkdir /build
 
 RUN apk add --no-cache \
     bash=5.3.3-r1 \
-    curl=8.17.0-r1 \
+    curl=8.23.0-r0 \
     make=4.4.1-r3 \
-    helm=3.19.0-r2 \
-    git=2.52.0-r0 \
+    helm=3.19.0-r7 \
+    git=2.52.1-r0 \
     && \
     rm -rf /var/cache/apk/*
 

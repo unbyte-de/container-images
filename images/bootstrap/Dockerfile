@@ -2,31 +2,26 @@ FROM registry.hub.docker.com/library/python:3.14.5-alpine3.23@sha256:5a824eb82cc
 
 # TODO renovate
 ENV CLUSTERCTL_VERSION=1.9.1
-ENV OPENTOFU_VERSION=1.9.0
 ENV HCLOUD_VERSION=1.50.0
 
 RUN mkdir /build && \
     apk add --no-cache \
       bash=5.3.3-r1 \
-      curl=8.17.0-r1 \
-      helm=3.19.0-r2 \
-      kubectl=1.34.2-r1 \
-      kustomize=5.7.1-r4 \
-      yq=4.49.2-r1 \
-      jq=1.8.1-r0 \
-      age=1.2.1-r10 \
+      curl=8.23.0-r0 \
+      helm=3.19.0-r7 \
+      kubectl=1.34.2-r6 \
+      kustomize=5.7.1-r9 \
+      yq=4.49.2-r6 \
+      jq=1.8.2-r0 \
+      age=1.2.1-r15 \
       sed=4.9-r2 \
+      opentofu=1.10.6-r8 \
       && \
     rm -rf /var/cache/apk/* && \
     # https://cluster-api.sigs.k8s.io/user/quick-start#install-clusterctl
     curl -L https://github.com/kubernetes-sigs/cluster-api/releases/download/v${CLUSTERCTL_VERSION}/clusterctl-linux-amd64 -o clusterctl && \
       chmod +x clusterctl && \
       mv clusterctl /usr/local/bin/clusterctl && \
-    # https://opentofu.org/docs/intro/install/alpine/
-    curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh -o install-opentofu.sh && \
-      chmod +x install-opentofu.sh && \
-      ./install-opentofu.sh --install-method apk --opentofu-version ${OPENTOFU_VERSION} && \
-      rm -f install-opentofu.sh && \
     # https://github.com/hetznercloud/cli
     curl -L https://github.com/hetznercloud/cli/releases/download/v${HCLOUD_VERSION}/hcloud-linux-amd64.tar.gz -o hcloud-linux-amd64.tar.gz && \
     mkdir -p /tmp/hcloud-linux-amd64 && \

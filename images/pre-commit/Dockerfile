@@ -4,7 +4,6 @@ FROM registry.hub.docker.com/library/python:3.14.5-alpine3.23@sha256:5a824eb82cc
 # TODO renovate
 ENV PACKER_VERSION=1.11.2
 ENV TFLINT_VERSION=0.55.0
-ENV OPENTOFU_VERSION=1.9.0
 ENV HADOLINT_VERSION=2.12.0
 
 # https://github.com/hadolint/hadolint/wiki/DL4006
@@ -12,9 +11,10 @@ SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 RUN mkdir /build && \
     apk add --no-cache \
-      git=2.52.0-r0 \
+      git=2.52.1-r0 \
       bash=5.3.3-r1 \
-      gnupg=2.4.8-r1 \
+      gnupg=2.4.9-r0 \
+      opentofu=1.10.6-r8 \
       && \
     # Install packer
     # https://developer.hashicorp.com/well-architected-framework/operational-excellence/verify-hashicorp-binary#create-alpine-linux-container-with-hashicorp-tools
@@ -33,11 +33,6 @@ RUN mkdir /build && \
     wget -q https://github.com/terraform-linters/tflint/releases/download/v${TFLINT_VERSION}/tflint_linux_amd64.zip -O tflint_linux_amd64.zip && \
       unzip tflint_linux_amd64.zip -d tflint_linux_amd64 && \
       mv tflint_linux_amd64/tflint /usr/local/bin/tflint && \
-    # https://opentofu.org/docs/intro/install/alpine/
-    wget -q -O install-opentofu.sh https://get.opentofu.org/install-opentofu.sh && \
-      chmod +x install-opentofu.sh && \
-      ./install-opentofu.sh --install-method apk --opentofu-version ${OPENTOFU_VERSION} && \
-      rm -f install-opentofu.sh && \
     pip install --no-cache-dir --upgrade pip==25.0 && \
     pip install --no-cache-dir pre-commit==3.5.0 && \
     wget -q https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-Linux-x86_64 -O hadolint-Linux-x86_64 && \
