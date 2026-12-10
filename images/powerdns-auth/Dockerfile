@@ -1,10 +1,10 @@
-FROM powerdns/pdns-auth-49:4.9.15@sha256:8fa70ccc8c0d9c8d4bb6cb4459ee7da22ac0b0da126a98f5dcec27fc4244cf8c
+FROM powerdns/pdns-auth-49:4.9.20@sha256:2d0245f6462b4162d515f6966f4e51bf26e8416ac795ea3d51e42956783cffcb
 
 USER root
 
 RUN apt-get update && \
   apt-get install -y --no-install-recommends \
-    curl=7.74.0-1.3+deb11u15 && \
+    curl=8.14.1-2+deb13u7 && \
     # # debugging tools
     # dnsutils=1:9.16.50-1~deb11u2 \
     # tcpdump=4.99.0-2+deb11u1 \

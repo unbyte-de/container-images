@@ -1,10 +1,10 @@
-FROM powerdns/pdns-recursor-49:4.9.9@sha256:cf30d3d85b6df23c20978b92c3ac2bd1aefc6da21c68a39d9159f53fd9966978
+FROM powerdns/pdns-recursor-54:5.4.9@sha256:6c79f7d1677454b68add3d12ba8d5dfe5005c474010632f2d392eb9bfaf9f34e
 
 USER root
 
 RUN apt-get update && \
   apt-get install -y --no-install-recommends \
-    curl=7.74.0-1.3+deb11u15 && \
+    curl=8.14.1-2+deb13u7 && \
     # # debugging tools
     # dnsutils=1:9.16.50-1~deb11u2 \
     # tcpdump=4.99.0-2+deb11u1 \
