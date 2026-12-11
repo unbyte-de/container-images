@@ -1,7 +1,7 @@
-FROM alpine/helm:4.2.0@sha256:af08f75a3130d666a50b9fc150f40987ef20b885cf67659aabf4b83a5f2c5501
+FROM alpine/helm:4.3.3@sha256:7a67b35df96f2ebc295072d4748a82853224c8ea70eed5aaddc107482d0589ba
 
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-ENV KUBECTL_VERSION=1.35.9
+ENV KUBECTL_VERSION=1.35.12
 
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
